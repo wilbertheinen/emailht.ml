@@ -1,12 +1,18 @@
 {% if page.toc == true %}
-<div class="post__toc">
-  <h2 class="post__toc__title">
-    {% if page.language == 'en' %}
-      Table of contents
-    {% else %}
-      Inhoudsopgave
-    {% endif %}
-  </h2>
-  {% include toc.html html=content ordered=true class="post__toc__list" h_min=2 %}
-</div>
+  {% capture toc_content %}
+    {% include toc.html html=content ordered=true class="post__toc__list" h_min=2 %}
+  {% endcapture %}
+  {% assign toc_content = toc_content | strip %}
+  {% if toc_content contains '<li' %}
+    <div class="post__toc">
+      <h2 class="post__toc__title">
+        {% if page.language == 'en' %}
+          Table of contents
+        {% else %}
+          Inhoudsopgave
+        {% endif %}
+      </h2>
+      {{ toc_content }}
+    </div>
+  {% endif %}
 {% endif %}

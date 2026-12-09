@@ -22,6 +22,12 @@ defaults:
     values:
       permalink: /:basename:output_ext
 
+  - scope:
+      path: ""
+      type: "posts"
+    values:
+      toc: true
+
 
 include:
   - _pages
