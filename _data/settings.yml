@@ -92,10 +92,10 @@ mailchimp:
 #-------------------------------
 # Social Icons Settings
 social:
-#- {icon: "ion-logo-twitter", name: "Twitter", link: "https://twitter.com/wilbertheinen"}
-- {icon: "ion-logo-github", name: "Github", link: "https://github.com/wilbertheinen"}
-- {icon: "ion-logo-codepen", name: "Codepen", link: "https://codepen.io/wilbertheinen"}
-- {icon: "ion-logo-linkedin", name: "LinkedIn", link: "https://www.linkedin.com/in/wilbertheinen/"}
+#- {icon: "fa-brands fa-x-twitter", name: "Twitter", link: "https://twitter.com/wilbertheinen"}
+- {icon: "fa-brands fa-github", name: "Github", link: "https://github.com/wilbertheinen"}
+- {icon: "fa-brands fa-codepen", name: "Codepen", link: "https://codepen.io/wilbertheinen"}
+- {icon: "fa-brands fa-linkedin", name: "LinkedIn", link: "https://www.linkedin.com/in/wilbertheinen/"}
 
 # Example of adding a new link to the author section and footer: - {icon: "ion-logo-dribbble", name: "Dribbble", link: "https://dribbble.com"}
 # Other icons can be found at https://ionicons.com/v4/

@@ -26,7 +26,7 @@ layout: default
             {% else %}
             {% if page.image %}
             <div class="hero__image">
-              <img class="hero__image__primary lazy" data-src="{{site.baseurl}}{{page.image}}" alt="{{page.title}}">
+              <img class="hero__image__primary lazy" data-src="{{ page.image | relative_url }}" alt="{{page.title}}">
             </div>
             {% endif %}
             {% endif %}
@@ -45,6 +45,7 @@ layout: default
 
   <article class="page">
     <div class="page__content">
+      {% include table-of-contents.html %}
       {{ content }}
     </div>
   </article>
