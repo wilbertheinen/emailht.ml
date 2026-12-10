@@ -46,6 +46,9 @@
   </script>
 
   <link rel="stylesheet" href="{{ '/css/main.css' | relative_url }}">
+  {% if page.url == '/email-component-library/' %}
+  <link rel="stylesheet" href="{{ '/css/email-component-library.css' | relative_url }}">
+  {% endif %}
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f9fc" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a1a" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">

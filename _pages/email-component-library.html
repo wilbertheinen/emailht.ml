@@ -1,0 +1,46 @@
+---
+layout: default
+title: Email Component Library
+description: Herbruikbare HTML-emailcomponenten met broncode, previews en technische metadata.
+permalink: /email-component-library/
+---
+
+<section class="email-library" data-library-root="{{ '/email-component-library' | relative_url }}" aria-labelledby="email-library-title">
+  <header class="email-library__intro">
+    <p class="email-library__eyebrow">Moby-Dick · open source</p>
+    <h1 id="email-library-title">Email Component Library</h1>
+    <p>Herbruikbare generieke HTML-emailpatronen met varianten, documentatie en zelfstandige previews.</p>
+    <p class="email-library__notice">Browserpreviews zijn bedoeld voor inspectie. Ze bewijzen geen weergave in een e-mailclient. Compatibiliteitsstatussen blijven op <strong>niet getest</strong> totdat er clientresultaten zijn vastgelegd.</p>
+    <p id="email-library-provenance" class="email-library__provenance" aria-live="polite"></p>
+  </header>
+
+  <div class="email-library__filters" aria-label="Catalogusfilters">
+    <div>
+      <label for="email-library-search">Zoeken</label>
+      <input id="email-library-search" type="search" autocomplete="off" placeholder="Naam, categorie of tag">
+    </div>
+    <div>
+      <label for="email-library-category">Categorie</label>
+      <select id="email-library-category">
+        <option value="">Alle categorieën</option>
+      </select>
+    </div>
+    <p id="email-library-status" class="email-library__status" role="status" aria-live="polite">Catalogus laden…</p>
+  </div>
+
+  <div class="email-library__layout">
+    <nav class="email-library__list" aria-label="E-mailcomponenten">
+      <ul id="email-library-items"></ul>
+    </nav>
+
+    <section id="email-library-detail" class="email-library__detail" aria-live="polite" aria-label="Geselecteerde component">
+      <p class="email-library__loading">De componentcatalogus wordt geladen.</p>
+    </section>
+  </div>
+
+  <noscript>
+    <p class="email-library__notice">De interactieve catalogus vereist JavaScript. Bekijk de <a href="{{ '/email-component-library/catalog.json' | relative_url }}">catalogusmetadata als JSON</a> of de <a href="https://github.com/wilbertheinen/Moby-Dick">canonieke bronrepository</a>.</p>
+  </noscript>
+</section>
+
+<script src="{{ '/js/email-component-library.js' | relative_url }}" defer></script>

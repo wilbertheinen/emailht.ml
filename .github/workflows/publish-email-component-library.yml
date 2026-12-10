@@ -1,0 +1,76 @@
+name: Publish email component library
+
+on:
+  workflow_dispatch:
+    inputs:
+      moby_revision:
+        description: Full 40-character Moby-Dick commit SHA to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Moby-Dick revision
+        env:
+          MOBY_REVISION: ${{ inputs.moby_revision }}
+        run: |
+          if [[ ! "$MOBY_REVISION" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "moby_revision must be a full 40-character commit SHA"
+            exit 1
+          fi
+
+      - name: Check out emailht.ml
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build Jekyll site and component library
+        run: bundle exec jekyll build --destination _site
+
+      - name: Check out pinned Moby-Dick source
+        uses: actions/checkout@v4
+        with:
+          repository: wilbertheinen/Moby-Dick
+          ref: ${{ inputs.moby_revision }}
+          path: vendor/moby-dick
+
+      - name: Generate the component catalog
+        run: |
+          ruby scripts/build-email-component-library.rb \
+            --source vendor/moby-dick \
+            --destination _site \
+            --source-revision "$MOBY_REVISION"
+        env:
+          MOBY_REVISION: ${{ inputs.moby_revision }}
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

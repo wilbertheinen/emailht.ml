@@ -17,6 +17,8 @@ menu__settings:
       url: "/contact/"
     - title: "Accessible Email Resources"
       url: "/accessible-email-resources/"
+    - title: "Email Component Library"
+      url: "/email-component-library/"
 
 
 #-------------------------------
