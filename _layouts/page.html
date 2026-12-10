@@ -43,7 +43,7 @@ layout: default
 <!-- begin page -->
 <div class="container animate">
 
-  <article class="page">
+  <article class="page{% if page.wide %} page--wide{% endif %}">
     <div class="page__content">
       {% include table-of-contents.html %}
       {{ content }}

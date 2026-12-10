@@ -11,7 +11,7 @@ source downloads, and standalone browser previews into its output directory:
 
 ```sh
 bundle exec jekyll build --destination _site
-ruby scripts/build-email-component-library.rb \
+bundle exec ruby scripts/build-email-component-library.rb \
   --source ../Moby-Dick \
   --destination _site
 ```
@@ -23,6 +23,7 @@ must be configured to deploy from GitHub Actions before the workflow can
 publish.
 
 Catalog downloads are original source files. Browser previews are generated
-from the generic `start.html` template and are not evidence of rendering in
-any email client. Client compatibility and accessibility remain unverified
-until those reviews are explicitly recorded.
+from the generic `start.html` template, and code-view syntax highlighting is
+generated with the site's existing Rouge dependency. Browser previews are not
+evidence of rendering in any email client. Client compatibility and
+accessibility remain unverified until those reviews are explicitly recorded.

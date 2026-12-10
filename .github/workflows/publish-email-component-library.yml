@@ -59,7 +59,7 @@ jobs:
 
       - name: Generate the component catalog
         run: |
-          ruby scripts/build-email-component-library.rb \
+          bundle exec ruby scripts/build-email-component-library.rb \
             --source vendor/moby-dick \
             --destination _site \
             --source-revision "$MOBY_REVISION"

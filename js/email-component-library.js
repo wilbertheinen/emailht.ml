@@ -61,21 +61,6 @@
     }
   };
 
-  const appendPairs = (parent, pairs) => {
-    const list = make("dl", "email-library__metadata");
-    pairs.forEach(([term, value]) => {
-      list.append(make("dt", "", term));
-      const description = make("dd");
-      if (Array.isArray(value)) {
-        description.textContent = value.length ? value.join(", ") : "Geen aanvullende informatie.";
-      } else {
-        description.textContent = value || "Niet beschikbaar.";
-      }
-      list.append(description);
-    });
-    parent.append(list);
-  };
-
   const applyPreviewMode = (preview) => {
     const documentElement = preview.contentDocument?.documentElement;
     if (!documentElement) return;
@@ -94,7 +79,7 @@
     const viewportSelect = make("select");
     viewportSelect.id = "email-library-viewport";
     [
-      ["desktop", "Desktop · 640 px"],
+      ["desktop", "Desktop · 660 px"],
       ["mobile", "Mobiel · 375 px"]
     ].forEach(([value, label]) => {
       const option = make("option", "", label);
@@ -108,8 +93,8 @@
     const themeSelect = make("select");
     themeSelect.id = "email-library-theme";
     [
-      ["light", "Licht · browserpreview"],
-      ["dark", "Donker · [data-ogsb]-simulatie"]
+      ["light", "Light mode"],
+      ["dark", "Dark mode"]
     ].forEach(([value, label]) => {
       const option = make("option", "", label);
       option.value = value;
@@ -123,7 +108,9 @@
     preview.src = `${libraryRoot}/${variant.preview_path}`;
 
     const setViewport = () => {
-      preview.style.width = `${viewport === "mobile" ? 375 : 640}px`;
+      const selectedWidth = viewport === "mobile" ? 375 : 660;
+      preview.style.width = `${selectedWidth}px`;
+      preview.style.minWidth = `${viewport === "mobile" ? 375 : 640}px`;
     };
     viewportSelect.addEventListener("change", () => {
       viewport = viewportSelect.value;
@@ -138,11 +125,7 @@
 
     const frameShell = make("div", "email-library__frame-shell");
     frameShell.append(preview);
-    container.append(
-      controls,
-      frameShell,
-      make("p", "email-library__small-note", "Lichtmodus is een browsergerichte kleurpreview. Donker activeert de bestaande [data-ogsb]-selectors. Geen van beide is een e-mailclientrendering.")
-    );
+    container.append(controls, frameShell);
     controls.append(viewportLabel, viewportSelect, themeLabel, themeSelect);
   };
 
@@ -156,12 +139,38 @@
 
     const heading = make("h2", "", entry.name);
     const description = make("p", "email-library__description", entry.description);
-    const label = entry.type === "template" ? "Starttemplate" : entry.category;
-    const tags = (entry.tags || []).join(" · ");
-    const categoryTag = make("p", "email-library__eyebrow", `${label}${tags ? ` · ${tags}` : ""}`);
 
-    const previewSection = make("section", "email-library__preview");
-    previewSection.append(make("h3", "", "Preview"));
+    const viewSwitch = make("div", "email-library__view-switch");
+    viewSwitch.setAttribute("role", "tablist");
+    viewSwitch.setAttribute("aria-label", "Weergave");
+    const previewTab = make("button", "email-library__view-tab", "Preview");
+    previewTab.type = "button";
+    previewTab.id = "email-library-tab-preview";
+    previewTab.setAttribute("role", "tab");
+    previewTab.setAttribute("aria-selected", "true");
+    previewTab.setAttribute("aria-controls", "email-library-panel-preview");
+    previewTab.tabIndex = 0;
+    const codeTab = make("button", "email-library__view-tab", "Code");
+    codeTab.type = "button";
+    codeTab.id = "email-library-tab-code";
+    codeTab.setAttribute("role", "tab");
+    codeTab.setAttribute("aria-selected", "false");
+    codeTab.setAttribute("aria-controls", "email-library-panel-code");
+    codeTab.tabIndex = -1;
+    viewSwitch.append(previewTab, codeTab);
+
+    const previewSection = make("section", "email-library__view-panel email-library__preview");
+    previewSection.id = "email-library-panel-preview";
+    previewSection.setAttribute("role", "tabpanel");
+    previewSection.setAttribute("aria-labelledby", previewTab.id);
+    previewSection.tabIndex = 0;
+    const codeSection = make("section", "email-library__view-panel email-library__code-panel");
+    codeSection.id = "email-library-panel-code";
+    codeSection.setAttribute("role", "tabpanel");
+    codeSection.setAttribute("aria-labelledby", codeTab.id);
+    codeSection.tabIndex = 0;
+    codeSection.hidden = true;
+
     const variantLabel = make("label", "", "Variant");
     variantLabel.htmlFor = "email-library-variant";
     const variantSelect = make("select");
@@ -172,57 +181,101 @@
       variantSelect.append(option);
     });
 
-    const sourceLink = makeLink(selectedVariant.download_path, "Download bron-HTML", "email-library__link");
-    sourceLink.setAttribute("download", "");
     const previewLink = makeLink(selectedVariant.preview_path, "Open zelfstandige browserpreview", "email-library__link");
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
-    const links = make("div", "email-library__links");
-    links.append(sourceLink, previewLink);
+    const previewLinks = make("div", "email-library__links");
+    previewLinks.append(previewLink);
 
     const previewStage = make("div", "email-library__preview-stage");
-    const code = make("code", "", "Broncode laden…");
-    const codeBlock = make("pre");
+    let highlightPath = `${libraryRoot}/${selectedVariant.highlight_path}`;
+    const code = make("code", "", "Selecteer Code om de HTML-bron te laden.");
+    const codeBlock = make("pre", "highlight email-library__code");
     codeBlock.tabIndex = 0;
-    codeBlock.append(code);
-    const sourceDetails = make("details", "email-library__source");
-    sourceDetails.append(make("summary", "", "Broncode bekijken"), codeBlock);
+    const copyButton = make("button", "", "Copy");
+    copyButton.type = "button";
+    copyButton.setAttribute("aria-label", "Copy code to clipboard");
+    copyButton.disabled = true;
+    codeBlock.append(code, copyButton);
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent.trimEnd());
+        copyButton.textContent = "Copied!";
+        copyButton.setAttribute("aria-label", "Code copied to clipboard");
+        window.setTimeout(() => {
+          copyButton.textContent = "Copy";
+          copyButton.setAttribute("aria-label", "Copy code to clipboard");
+        }, 2000);
+      } catch (error) {
+        copyButton.textContent = "Copy failed";
+        copyButton.setAttribute("aria-label", `Copy failed: ${error.message}`);
+      }
+    });
+    codeSection.append(codeBlock);
 
-    const renderVariant = () => {
-      const variant = entry.variants.find((candidate) => candidate.id === variantSelect.value);
-      sourceLink.href = `${libraryRoot}/${variant.download_path}`;
-      previewLink.href = `${libraryRoot}/${variant.preview_path}`;
-      previewStage.replaceChildren();
-      createPreview(previewStage, entry, variant);
+    let sourceRequest = 0;
+    const loadSource = () => {
+      const requestId = ++sourceRequest;
       code.textContent = "Broncode laden…";
-
-      fetch(sourceLink.href)
+      copyButton.disabled = true;
+      fetch(highlightPath)
         .then((response) => {
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           return response.text();
         })
-        .then((html) => {
-          code.textContent = html;
+        .then((highlightedHtml) => {
+          if (requestId === sourceRequest) {
+            code.innerHTML = highlightedHtml;
+            copyButton.disabled = false;
+          }
         })
         .catch((error) => {
-          code.textContent = `Broncode kon niet worden geladen (${error.message}). Gebruik de downloadlink.`;
+          if (requestId === sourceRequest) {
+            code.textContent = `Broncode kon niet worden geladen (${error.message}).`;
+          }
         });
+    };
+
+    const activateTab = (tab) => {
+      const showCode = tab === codeTab;
+      previewTab.setAttribute("aria-selected", String(!showCode));
+      previewTab.tabIndex = showCode ? -1 : 0;
+      codeTab.setAttribute("aria-selected", String(showCode));
+      codeTab.tabIndex = showCode ? 0 : -1;
+      previewSection.hidden = showCode;
+      codeSection.hidden = !showCode;
+      if (showCode && code.textContent === "Selecteer Code om de HTML-bron te laden.") loadSource();
+    };
+
+    [previewTab, codeTab].forEach((tab, index, tabs) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let nextTab;
+        if (event.key === "ArrowRight") nextTab = tabs[(index + 1) % tabs.length];
+        if (event.key === "ArrowLeft") nextTab = tabs[(index + tabs.length - 1) % tabs.length];
+        if (event.key === "Home") nextTab = tabs[0];
+        if (event.key === "End") nextTab = tabs[tabs.length - 1];
+        if (!nextTab) return;
+        event.preventDefault();
+        nextTab.focus();
+        activateTab(nextTab);
+      });
+    });
+
+    const renderVariant = () => {
+      const variant = entry.variants.find((candidate) => candidate.id === variantSelect.value);
+      highlightPath = `${libraryRoot}/${variant.highlight_path}`;
+      previewLink.href = `${libraryRoot}/${variant.preview_path}`;
+      previewStage.replaceChildren();
+      createPreview(previewStage, entry, variant);
+      sourceRequest += 1;
+      code.textContent = "Selecteer Code om de HTML-bron te laden.";
+      if (!codeSection.hidden) loadSource();
     };
     variantSelect.addEventListener("change", renderVariant);
 
-    const metadata = make("section", "email-library__documentation");
-    metadata.append(make("h3", "", "Technische informatie"));
-    appendPairs(metadata, [
-      ["Clientcompatibiliteit", entry.client_compatibility?.status === "not_tested" ? "Niet getest" : entry.client_compatibility?.status],
-      ["Compatibiliteitstests", entry.client_compatibility?.tests || []],
-      ["Toegankelijkheid", entry.accessibility?.status === "not_audited" ? "Niet geaudit" : entry.accessibility?.status],
-      ["Toegankelijkheidsnotities", entry.accessibility?.notes || []],
-      ["Fallbacks", (entry.fallbacks || []).map((fallback) => `${fallback.scenario}: ${fallback.behavior}`)],
-      ["Documentatienotities", entry.notes || []]
-    ]);
-
-    previewSection.append(variantLabel, variantSelect, previewStage, links);
-    detail.append(categoryTag, heading, description, previewSection, metadata, sourceDetails);
+    previewSection.append(variantLabel, variantSelect, previewStage, previewLinks);
+    detail.append(heading, description, viewSwitch, previewSection, codeSection);
     renderVariant();
     window.history.replaceState(null, "", `#${entry.id}`);
   };
@@ -237,14 +290,9 @@
       }
 
       const provenance = document.querySelector("#email-library-provenance");
-      const sourceLink = make("a", "", `Moby-Dick-bron · ${catalog.source_revision.slice(0, 12)}`);
-      sourceLink.href = `${catalog.source_repository}/tree/${catalog.source_revision}`;
-      sourceLink.rel = "noopener";
-      sourceLink.target = "_blank";
       const licenseLink = makeLink(catalog.license.download_path, catalog.license.name);
-      const dirtyNotice = catalog.source_dirty ? " (bron bevatte lokale wijzigingen)" : "";
-      provenance.textContent = `Bronrevisie: `;
-      provenance.append(sourceLink, document.createTextNode(dirtyNotice), document.createTextNode(" · Licentie: "), licenseLink);
+      provenance.textContent = "Licentie: ";
+      provenance.append(licenseLink);
 
       const categories = [...new Set(catalog.entries.map((entry) => entry.category))]
         .sort((a, b) => a.localeCompare(b, "nl"));

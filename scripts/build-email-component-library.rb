@@ -4,6 +4,7 @@ require "fileutils"
 require "json"
 require "open3"
 require "optparse"
+require "rouge"
 require "yaml"
 
 class EmailComponentLibraryBuilder
@@ -64,14 +65,17 @@ class EmailComponentLibraryBuilder
         file_id = "#{entry.fetch("id")}--#{variant.fetch("id")}"
         download_path = "downloads/#{file_id}.html"
         preview_path = "previews/#{file_id}.html"
+        highlight_path = "highlighted/#{file_id}.html"
 
         write_output(output_root, download_path, html)
         preview = compose_preview(manifest, html, source)
         write_output(output_root, preview_path, preview)
+        write_output(output_root, highlight_path, highlighted_source(html, source))
 
         variants << variant.merge(
           "download_path" => download_path,
-          "preview_path" => preview_path
+          "preview_path" => preview_path,
+          "highlight_path" => highlight_path
         )
       end
     end
@@ -79,7 +83,7 @@ class EmailComponentLibraryBuilder
     catalog = catalog_data(manifest, variants, revision, dirty)
     write_output(output_root, "catalog.json", JSON.pretty_generate(catalog) + "\n")
     write_output(output_root, "LICENSE.txt", File.binread(source_file(manifest.dig("license", "file"))))
-    puts "Generated #{variants.length} downloads and previews in #{output_root}"
+    puts "Generated #{variants.length} downloads, previews, and highlighted sources in #{output_root}"
     puts "Moby-Dick revision: #{revision}#{dirty ? ' (catalog sources have local changes)' : ''}"
   end
 
@@ -227,6 +231,13 @@ class EmailComponentLibraryBuilder
     preview.insert(head_end, PREVIEW_STYLES)
   end
 
+  def highlighted_source(source, relative_path)
+    html = source.dup.force_encoding(Encoding::UTF_8)
+    raise BuildError, "source HTML is not valid UTF-8: #{relative_path}" unless html.valid_encoding?
+
+    Rouge::Formatters::HTML.new.format(Rouge::Lexers::HTML.new.lex(html))
+  end
+
   def catalog_data(manifest, variants, revision, dirty)
     variants_by_source = variants.to_h { |variant| [variant.fetch("source"), variant] }
     entries = manifest.fetch("entries").map do |entry|
@@ -237,7 +248,8 @@ class EmailComponentLibraryBuilder
           generated = variants_by_source.fetch(variant.fetch("source"))
           variant.merge(
             "download_path" => generated.fetch("download_path"),
-            "preview_path" => generated.fetch("preview_path")
+            "preview_path" => generated.fetch("preview_path"),
+            "highlight_path" => generated.fetch("highlight_path")
           )
         end
       )
@@ -267,7 +279,7 @@ end
 
 options = {}
 parser = OptionParser.new do |opts|
-  opts.banner = "Usage: ruby scripts/build-email-component-library.rb --source PATH --destination PATH [options]"
+  opts.banner = "Usage: bundle exec ruby scripts/build-email-component-library.rb --source PATH --destination PATH [options]"
   opts.on("--source PATH", "Moby-Dick checkout containing catalog/components.yml") { |value| options[:source] = value }
   opts.on("--destination PATH", "Existing Jekyll output directory") { |value| options[:destination] = value }
   opts.on("--source-revision SHA", "Full 40-character Moby-Dick commit SHA for reproducible builds") { |value| options[:source_revision] = value }
