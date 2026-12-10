@@ -13,7 +13,7 @@ from check_source_security import HTMLReview, secrets, sensitive_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / ".github/workflows/publish-email-component-library.yml"
+WORKFLOW = ROOT / ".github/workflows/publish-checked-pages.yml"
 WORKFLOW_CHECK = ROOT / "scripts/check_workflow_security.rb"
 
 

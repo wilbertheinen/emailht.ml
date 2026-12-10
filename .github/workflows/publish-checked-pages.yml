@@ -37,7 +37,7 @@ jobs:
         env:
           REQUESTED_MOBY_REVISION: ${{ inputs.moby_revision }}
         run: |
-          revision=$(ruby scripts/check_workflow_security.rb --revision .github/workflows/publish-email-component-library.yml)
+          revision=$(ruby scripts/check_workflow_security.rb --revision .github/workflows/publish-checked-pages.yml)
           printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
 
       - name: Check out reviewed Moby-Dick source

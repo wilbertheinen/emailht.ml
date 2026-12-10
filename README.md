@@ -24,7 +24,7 @@ publish.
 
 Release 1.1 (Security & Accessibility) uses the full Moby-Dick commit SHA
 recorded as the default `moby_revision` in the
-[publication workflow](.github/workflows/publish-email-component-library.yml).
+[publication workflow](.github/workflows/publish-checked-pages.yml).
 Use that same revision for the release checkout and `--source-revision`.
 Jekyll excludes `scripts/` from the published site.
 
