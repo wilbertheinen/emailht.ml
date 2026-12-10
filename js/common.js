@@ -2,10 +2,8 @@ document.addEventListener("DOMContentLoaded", function() {
   'use strict';
 
   var html = document.querySelector('html'),
-    globalWrap = document.querySelector('.global-wrap'),
     body = document.querySelector('body'),
     menuToggle = document.querySelector(".hamburger"),
-    menuList = document.querySelector(".main-nav"),
     menuList = document.querySelector(".main-nav"),
     searchOpenIcon = document.querySelector(".icon__search"),
     searchCloseIcon = document.querySelector(".icon__search__close"),
@@ -20,67 +18,61 @@ document.addEventListener("DOMContentLoaded", function() {
   // Menu + Search + Theme Switcher
   ======================================================= */
   menuToggle.addEventListener("click", () => {
-    menu();
+    setMenu(menuToggle.getAttribute("aria-expanded") !== "true");
   });
 
   searchOpenIcon.addEventListener("click", () => {
     searchOpen();
   });
 
-  searchCloseIcon.addEventListener("click", () => {
-    searchClose();
-  });
+  searchCloseIcon.addEventListener("click", () => search.close());
+  searchOverlay.addEventListener("click", () => search.close());
 
-  searchOverlay.addEventListener("click", () => {
-    searchClose();
-  });
-
-  // Menu
-  function menu() {
-    menuToggle.classList.toggle("is-open");
-    menuList.classList.toggle("is-visible");
+  function setMenu(open) {
+    menuToggle.classList.toggle("is-open", open);
+    menuList.classList.toggle("is-visible", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
   }
 
-  // Search
   function searchOpen() {
-    search.classList.add("is-visible");
+    setMenu(false);
+    search.showModal();
+    searchOpenIcon.setAttribute("aria-expanded", "true");
     body.classList.add("search-is-visible");
-    globalWrap.classList.add("is-active");
-    menuToggle.classList.remove("is-open");
-    menuList.classList.remove("is-visible");
-    setTimeout(function () {
-      searchInput.focus();
-    }, 250);
+    searchInput.focus();
   }
 
-  function searchClose() {
-    search.classList.remove("is-visible");
+  search.addEventListener("close", () => {
+    searchOpenIcon.setAttribute("aria-expanded", "false");
     body.classList.remove("search-is-visible");
-    globalWrap.classList.remove("is-active");
-  }
+    const trigger = menuToggle.getClientRects().length ? menuToggle : searchOpenIcon;
+    trigger.focus();
+  });
 
-  document.addEventListener('keydown', function(e){
-    if (e.key == 'Escape') {
-      searchClose();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !search.open && menuToggle.getAttribute("aria-expanded") === "true") {
+      event.preventDefault();
+      setMenu(false);
+      menuToggle.focus();
     }
   });
 
   // Theme Switcher
   if (toggleTheme) {
+    toggleTheme.setAttribute("aria-pressed", String(html.classList.contains("dark-mode")));
     toggleTheme.addEventListener("click", () => {
       darkMode();
     });
   };
 
   function darkMode() {
-    if (html.classList.contains('dark-mode')) {
-      html.classList.remove('dark-mode');
-      localStorage.removeItem("theme");
-      document.documentElement.removeAttribute("dark");
-    } else {
-      html.classList.add('dark-mode');
+    const dark = html.classList.toggle("dark-mode");
+    html.toggleAttribute("dark", dark);
+    toggleTheme.setAttribute("aria-pressed", String(dark));
+    if (dark) {
       localStorage.setItem("theme", "dark");
-      document.documentElement.setAttribute("dark", "");
+    } else {
+      localStorage.removeItem("theme");
     }
   };
 
@@ -88,12 +80,21 @@ document.addEventListener("DOMContentLoaded", function() {
   // =====================
   // Simple Jekyll Search
   // =====================
+  const searchResults = document.querySelector("#js-results-container");
+  const searchStatus = document.querySelector("#site-search-status");
+  new MutationObserver(() => {
+    const count = searchResults.querySelectorAll(".search-results__link").length;
+    searchStatus.textContent = searchInput.value.trim()
+      ? (count === 1 ? "1 resultaat gevonden." : `${count} resultaten gevonden.`)
+      : "";
+  }).observe(searchResults, { childList: true });
+
   SimpleJekyllSearch({
-    searchInput: document.getElementById("js-search-input"),
-    resultsContainer: document.getElementById("js-results-container"),
+    searchInput,
+    resultsContainer: searchResults,
     json: "/search.json",
-    searchResultTemplate: '<div class="search-results__item"><a href="{url}" class="search-results__image" style="background-image: url({image})"></a> <a href="{url}" class="search-results__link"><time class="search-results-date" datetime="{date}">{date}</time><div class="search-results-title">{title}</div></a></div>',
-    noResultsText: '<h4 class="no-results">No results found</h4>'
+    searchResultTemplate: '<a href="{url}" class="search-results__item search-results__link"><span class="search-results__image" style="background-image: url({image})" aria-hidden="true"></span><span><time class="search-results-date">{date}</time><span class="search-results-title">{title}</span></span></a>',
+    noResultsText: '<p class="no-results">Geen resultaten gevonden.</p>'
   });
 
 

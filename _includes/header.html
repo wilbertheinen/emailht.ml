@@ -15,11 +15,11 @@
           </a>
         </div>
 
-        <div class="hamburger">
-          <div></div>
-        </div>
+        <button type="button" class="hamburger" aria-label="Navigatiemenu" aria-expanded="false" aria-controls="site-navigation">
+          <span aria-hidden="true"></span>
+        </button>
 
-        <nav class="main-nav">
+        <nav id="site-navigation" class="main-nav" aria-label="Hoofdnavigatie">
           <div class="main-nav__box">
             <ul class="nav__list list-reset">
 
@@ -44,19 +44,15 @@
           </div>
 
           <div class="nav-buttons">
-            {% if site.data.settings.color_scheme == "auto" %}
-            <div class="toggle-theme">
-              <div class="toggle-moon" title="Enable dark mode" aria-hidden="true"><i class="fa-solid fa-moon"></i></div>
-              <div class="toggle-sun" title="Enable light mode" aria-hidden="true"><i class="fa-solid fa-sun"></i></div>
-            </div>
-            {% elsif site.data.settings.color_scheme == "light" or site.data.settings.color_scheme == "dark" %}
-            {% else %}
-            <div class="toggle-theme">
-              <div class="toggle-moon" title="Enable dark mode"><i class="fa-solid fa-moon" aria-hidden="true"></i></div>
-              <div class="toggle-sun" title="Enable light mode"><i class="fa-solid fa-sun" aria-hidden="true"></i></div>
-            </div>
-            {% endif %}
-            <i class="nav__icon icon__search fa-solid fa-magnifying-glass"></i>
+            {% unless site.data.settings.color_scheme == "light" or site.data.settings.color_scheme == "dark" %}
+            <button type="button" class="toggle-theme" aria-label="Donkere modus" aria-pressed="false">
+              <span class="toggle-moon fa-solid fa-moon" aria-hidden="true"></span>
+              <span class="toggle-sun fa-solid fa-sun" aria-hidden="true"></span>
+            </button>
+            {% endunless %}
+            <button type="button" class="nav__icon icon__search" aria-label="Zoeken op de website" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false">
+              <span class="fa-solid fa-magnifying-glass" aria-hidden="true"></span>
+            </button>
           </div>
         </nav>
 

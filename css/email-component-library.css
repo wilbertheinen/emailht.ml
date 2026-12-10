@@ -28,7 +28,7 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   background: var(--background-alt-color);
   color: var(--text-color);
@@ -104,13 +104,12 @@
   background: var(--background-alt-color-2);
 }
 
-.email-library__item:focus-visible,
-.email-library a:focus-visible,
-.email-library select:focus-visible,
-.email-library input:focus-visible,
-.email-library summary:focus-visible,
-.email-library__view-tab:focus-visible {
-  outline: 3px solid var(--brand-color);
+.email-library__item[aria-current="true"] {
+  box-shadow: inset 3px 0 var(--interactive-accent);
+}
+
+.email-library :focus-visible {
+  outline: 3px solid var(--interactive-accent);
   outline-offset: 2px;
 }
 
@@ -150,8 +149,19 @@
 }
 
 .email-library__view-tab[aria-selected="true"] {
-  border-bottom-color: var(--brand-color);
-  color: var(--brand-color);
+  border-bottom-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+@media (forced-colors: active) {
+  .email-library__item[aria-current="true"] {
+    outline: 1px solid SelectedItem;
+    outline-offset: -1px;
+  }
+
+  .email-library__view-tab[aria-selected="true"] {
+    border-bottom-color: SelectedItem;
+  }
 }
 
 .email-library__view-panel {

@@ -7,6 +7,7 @@ on:
         description: Full 40-character Moby-Dick commit SHA to publish
         required: true
         type: string
+        default: "8f09d9658710224942d184cbed40e1dec2b14414"
 
 permissions:
   contents: read
