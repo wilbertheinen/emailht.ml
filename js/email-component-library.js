@@ -61,18 +61,7 @@
     }
   };
 
-  const applyPreviewMode = (preview) => {
-    const documentElement = preview.contentDocument?.documentElement;
-    if (!documentElement) return;
-    documentElement.dataset.previewMode = theme;
-    if (theme === "dark") {
-      documentElement.setAttribute("data-ogsb", "");
-    } else {
-      documentElement.removeAttribute("data-ogsb");
-    }
-  };
-
-  const createPreview = (container, entry, variant) => {
+  const createPreview = (container, entry, variant, previewLink) => {
     const controls = make("div", "email-library__preview-controls");
     const viewportLabel = make("label", "", "Viewport");
     viewportLabel.htmlFor = "email-library-viewport";
@@ -102,15 +91,26 @@
     });
     themeSelect.value = theme;
 
-    const preview = make("iframe", "email-library__frame");
-    preview.title = `Browserpreview: ${entry.name}, ${variant.name}`;
-    preview.loading = "lazy";
-    preview.src = `${libraryRoot}/${variant.preview_path}`;
+    const frameShell = make("div", "email-library__frame-shell");
+    let preview;
 
     const setViewport = () => {
       const selectedWidth = viewport === "mobile" ? 375 : 660;
       preview.style.width = `${selectedWidth}px`;
       preview.style.minWidth = `${viewport === "mobile" ? 375 : 640}px`;
+    };
+    const setTheme = () => {
+      const path = theme === "dark" ? variant.dark_preview_path : variant.preview_path;
+      const url = `${libraryRoot}/${path}`;
+      preview = make("iframe", "email-library__frame reframe-off");
+      preview.title = `Browserpreview: ${entry.name}, ${variant.name}`;
+      preview.loading = "lazy";
+      preview.setAttribute("sandbox", "");
+      preview.referrerPolicy = "no-referrer";
+      preview.src = url;
+      previewLink.href = url;
+      setViewport();
+      frameShell.replaceChildren(preview);
     };
     viewportSelect.addEventListener("change", () => {
       viewport = viewportSelect.value;
@@ -118,13 +118,9 @@
     });
     themeSelect.addEventListener("change", () => {
       theme = themeSelect.value;
-      applyPreviewMode(preview);
+      setTheme();
     });
-    preview.addEventListener("load", () => applyPreviewMode(preview));
-    setViewport();
-
-    const frameShell = make("div", "email-library__frame-shell");
-    frameShell.append(preview);
+    setTheme();
     container.append(controls, frameShell);
     controls.append(viewportLabel, viewportSelect, themeLabel, themeSelect);
   };
@@ -225,7 +221,15 @@
         })
         .then((highlightedHtml) => {
           if (requestId === sourceRequest) {
-            code.innerHTML = highlightedHtml;
+            const template = document.createElement("template");
+            template.innerHTML = highlightedHtml;
+            const tokens = [...template.content.childNodes].map((node) => {
+              if (node.nodeName === "SPAN" && /^[a-z0-9]+$/i.test(node.className)) {
+                return make("span", node.className, node.textContent);
+              }
+              return document.createTextNode(node.textContent);
+            });
+            code.replaceChildren(...tokens);
             copyButton.disabled = false;
           }
         })
@@ -265,9 +269,8 @@
     const renderVariant = () => {
       const variant = entry.variants.find((candidate) => candidate.id === variantSelect.value);
       highlightPath = `${libraryRoot}/${variant.highlight_path}`;
-      previewLink.href = `${libraryRoot}/${variant.preview_path}`;
       previewStage.replaceChildren();
-      createPreview(previewStage, entry, variant);
+      createPreview(previewStage, entry, variant, previewLink);
       sourceRequest += 1;
       code.textContent = "Selecteer Code om de HTML-bron te laden.";
       if (!codeSection.hidden) loadSource();

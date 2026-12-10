@@ -1,6 +1,7 @@
 #!/usr/bin/env ruby
 
 require "fileutils"
+require "cgi"
 require "json"
 require "open3"
 require "optparse"
@@ -11,6 +12,14 @@ class EmailComponentLibraryBuilder
   PREVIEW_MARKER = "<!-- EMAIL_COMPONENT_PREVIEW_SLOT -->"
   SOURCE_PATTERN = /\Aobject(?:0[1-9]|1[0-8])[ab]?\.html\z/
   ID_PATTERN = /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/
+  PREVIEW_POLICY = [
+    "default-src 'none'", "script-src 'none'", "form-action 'none'", "base-uri 'none'",
+    "style-src 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src data: https://picsum.photos https://fastly.picsum.photos"
+  ].join("; ").freeze
+  PREVIEW_LINK_TAG = /<(?:a|area)\b(?:[^>"']|"[^"]*"|'[^']*')*>/i
+  PREVIEW_LINK_ATTRIBUTE = /\s+href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i
   PREVIEW_STYLES = <<~HTML.freeze
     <style id="email-component-library-preview-styles">
       html[data-preview-mode="light"] { color-scheme: light; }
@@ -63,18 +72,22 @@ class EmailComponentLibraryBuilder
         source = variant.fetch("source")
         html = File.binread(source_file(source))
         file_id = "#{entry.fetch("id")}--#{variant.fetch("id")}"
-        download_path = "downloads/#{file_id}.html"
+        download_path = "downloads/#{file_id}.txt"
         preview_path = "previews/#{file_id}.html"
+        dark_preview_path = "previews/dark/#{file_id}.html"
         highlight_path = "highlighted/#{file_id}.html"
 
         write_output(output_root, download_path, html)
+        write_output(output_root, "downloads/#{file_id}.html", legacy_download(file_id))
         preview = compose_preview(manifest, html, source)
-        write_output(output_root, preview_path, preview)
+        write_output(output_root, preview_path, preview_document(preview, "light", entry, variant))
+        write_output(output_root, dark_preview_path, preview_document(preview, "dark", entry, variant))
         write_output(output_root, highlight_path, highlighted_source(html, source))
 
         variants << variant.merge(
           "download_path" => download_path,
           "preview_path" => preview_path,
+          "dark_preview_path" => dark_preview_path,
           "highlight_path" => highlight_path
         )
       end
@@ -140,6 +153,7 @@ class EmailComponentLibraryBuilder
 
       variant_ids = variants.map { |variant| variant.fetch("id") }
       raise BuildError, "variant IDs must be unique for #{entry['id']}" unless variant_ids.uniq.length == variant_ids.length
+      raise BuildError, "variant IDs must be lowercase slugs for #{entry['id']}" unless variant_ids.all? { |id| ID_PATTERN.match?(id) }
       fallbacks = entry.fetch("fallbacks", [])
       unless fallbacks.is_a?(Array) && fallbacks.all? { |item| item.is_a?(Hash) && item["scenario"].is_a?(String) && item["behavior"].is_a?(String) }
         raise BuildError, "fallbacks must contain a scenario and behavior for #{entry['id']}"
@@ -186,7 +200,7 @@ class EmailComponentLibraryBuilder
     end
 
     path = File.expand_path(relative_path, @source_root)
-    unless path.start_with?("#{@source_root}/") && File.file?(path)
+    unless path.start_with?("#{@source_root}/") && File.file?(path) && !File.symlink?(path)
       raise BuildError, "source file does not exist: #{relative_path}"
     end
     path
@@ -224,11 +238,53 @@ class EmailComponentLibraryBuilder
   def compose_preview(manifest, fragment, source)
     template = File.read(source_file(manifest.fetch("entries").find { |entry| entry["id"] == manifest["default_preview_template"] }.fetch("variants").first.fetch("source")))
     content = source == "start.html" ? "" : fragment
-    preview = template.sub(PREVIEW_MARKER, content)
+    preview = template.sub(PREVIEW_MARKER) { content }
     head_end = preview.rindex("</head>")
     raise BuildError, "preview shell has no closing head tag" unless head_end
 
-    preview.insert(head_end, PREVIEW_STYLES)
+    preview.insert(head_end, PREVIEW_STYLES).gsub(PREVIEW_LINK_TAG) do |tag|
+      # Keep the look and focus behavior of CTA links in the browser demo.
+      tag.sub(PREVIEW_LINK_ATTRIBUTE) do |attribute|
+        destination = Regexp.last_match.captures.compact.first
+        destination.start_with?("#") ? attribute : ' href="#"'
+      end
+    end
+  end
+
+  def preview_document(preview, mode, entry, variant)
+    title = CGI.escapeHTML("#{entry.fetch('name')}, #{variant.fetch('name')}")
+    document = preview.sub(/<html\b/i) do |tag|
+      outlook_mode = mode == "dark" ? " data-ogsb" : ""
+      %(#{tag} data-preview-mode="#{mode}"#{outlook_mode})
+    end
+    document = document.sub(/<head\b[^>]*>/i) do |tag|
+      %(#{tag}<meta http-equiv="Content-Security-Policy" content="#{PREVIEW_POLICY}"><meta name="referrer" content="no-referrer">)
+    end
+    <<~HTML
+      <!doctype html>
+      <html lang="nl" style="color-scheme: #{mode}">
+      <head>
+      <meta charset="utf-8">
+      <meta http-equiv="Content-Security-Policy" content="#{PREVIEW_POLICY}; frame-src 'self'">
+      <meta name="referrer" content="no-referrer">
+      <meta name="robots" content="noindex">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Browserpreview: #{title}</title>
+      <style>html, body { height: 100%; margin: 0; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
+      </head>
+      <body><iframe title="#{title}" sandbox="" referrerpolicy="no-referrer" srcdoc="#{CGI.escapeHTML(document)}"></iframe></body>
+      </html>
+    HTML
+  end
+
+  def legacy_download(file_id)
+    name = CGI.escapeHTML(file_id)
+    <<~HTML
+      <!doctype html>
+      <html lang="nl"><meta charset="utf-8"><meta name="robots" content="noindex">
+      <title>Broncode downloaden</title>
+      <p><a href="#{name}.txt" download="#{name}.html">Download originele HTML</a></p></html>
+    HTML
   end
 
   def highlighted_source(source, relative_path)
@@ -249,6 +305,7 @@ class EmailComponentLibraryBuilder
           variant.merge(
             "download_path" => generated.fetch("download_path"),
             "preview_path" => generated.fetch("preview_path"),
+            "dark_preview_path" => generated.fetch("dark_preview_path"),
             "highlight_path" => generated.fetch("highlight_path")
           )
         end

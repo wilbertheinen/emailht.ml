@@ -22,8 +22,22 @@ revision. It does not change the repository's Pages configuration; GitHub Pages
 must be configured to deploy from GitHub Actions before the workflow can
 publish.
 
-Catalog downloads are original source files. Browser previews are generated
-from the generic `start.html` template, and code-view syntax highlighting is
-generated with the site's existing Rouge dependency. Browser previews are not
-evidence of rendering in any email client. Client compatibility and
-accessibility remain unverified until those reviews are explicitly recorded.
+Release 1.1 (Security & Accessibility) uses the full Moby-Dick commit SHA
+recorded as the default `moby_revision` in the
+[publication workflow](.github/workflows/publish-checked-pages.yml).
+Use that same revision for the release checkout and `--source-revision`.
+Jekyll excludes `scripts/` from the published site.
+
+Catalog downloads contain the original bytes and are served as `.txt`. The
+previous `.html` download URLs offer a link that saves the source as HTML.
+Rouge generates the syntax highlighting from the original source.
+
+Browser previews combine the generic `start.html` template with a component.
+Each standalone preview embeds its document in an opaque sandbox, including
+when opened directly. The catalog also sandboxes the standalone preview and
+selects separate light or dark documents. A document-level Content Security
+Policy blocks active content and limits images and fonts to the sources used
+by the examples. Preview links to external pages are neutralized for visual
+testing. Changes to trusted catalog sources still require review before a
+pinned revision is published. Browser previews demonstrate layout and theme
+styles. Client rendering and accessibility of sent email require separate tests.

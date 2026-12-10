@@ -55,7 +55,7 @@
     visibility: hidden;
     background-color: var(--brand-color);
     box-shadow: 0 10px 40px -10px rgba(0, 0, 0, .4);
-    transition: transform .25s ease, opacity .25s ease, visibility .25s ease;
+    transition: transform .25s ease, opacity .25s ease;
 
     &.is-visible {
       z-index: 100;
@@ -280,7 +280,7 @@
     transition: color .25s ease;
 
     &:hover {
-      color: var(--brand-color);
+      color: var(--interactive-accent);
     }
   }
 
@@ -296,7 +296,36 @@
   }
 }
 
-/* Humburger Menu */
+/* Header controls */
+.header button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--interactive-accent);
+    outline-offset: 2px;
+  }
+}
+
+.main-nav a:focus-visible {
+  outline: 3px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: $desktop) {
+  .header .main-nav :is(a, button):focus-visible {
+    outline-color: var(--white);
+  }
+}
+
+/* Hamburger menu */
 .hamburger {
   width: 24px;
   height: 20px;
@@ -307,22 +336,23 @@
 
   &:hover {
 
-    div,
-    div::after,
-    div::before {
-      background-color: var(--brand-color);
+    span,
+    span::after,
+    span::before {
+      background-color: var(--interactive-accent);
     }
   }
 
   @media (max-width: $desktop) {
     display: flex;
     align-items: center;
+    justify-content: center;
   }
 }
 
-.hamburger div,
-.hamburger div::after,
-.hamburger div::before {
+.hamburger span,
+.hamburger span::after,
+.hamburger span::before {
   width: 24px;
   height: 3px;
   border-radius: 10px;
@@ -330,29 +360,29 @@
   background-color: var(--heading-font-color);
 }
 
-.hamburger div::before,
-.hamburger div::after {
+.hamburger span::before,
+.hamburger span::after {
   content: "";
   position: absolute;
 }
 
-.hamburger div::before {
+.hamburger span::before {
   transform: translateY(-200%);
 }
 
-.hamburger div::after {
+.hamburger span::after {
   transform: translateY(200%);
 }
 
-.hamburger.is-open div {
+.hamburger.is-open span {
   background: transparent;
 }
 
-.hamburger.is-open div::before {
+.hamburger.is-open span::before {
   transform: rotate(45deg);
 }
 
-.hamburger.is-open div::after {
+.hamburger.is-open span::after {
   transform: rotate(-45deg);
 }
 
@@ -375,7 +405,7 @@
   color: var(--heading-font-color);
 
   &:hover {
-    color: var(--brand-color);
+    color: var(--interactive-accent);
   }
 
   i {

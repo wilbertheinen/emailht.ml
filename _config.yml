@@ -35,6 +35,8 @@ include:
 exclude:
   - AGENTS.md
   - .agents
+  - scripts
+  - vendor
 
 sass:
   style: compressed

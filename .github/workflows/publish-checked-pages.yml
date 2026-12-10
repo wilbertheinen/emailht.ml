@@ -1,0 +1,117 @@
+name: Check and publish email component library
+
+'on':
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      moby_revision:
+        description: Reviewed Moby-Dick commit SHA from this workflow
+        required: true
+        type: string
+        default: "8f09d9658710224942d184cbed40e1dec2b14414"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'github-pages' || format('pages-check-{0}', github.ref) }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out emailht.ml
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: "3.2"
+
+      - name: Resolve the reviewed Moby-Dick revision
+        id: reviewed-revision
+        env:
+          REQUESTED_MOBY_REVISION: ${{ inputs.moby_revision }}
+        run: |
+          revision=$(ruby scripts/check_workflow_security.rb --revision .github/workflows/publish-checked-pages.yml)
+          printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+
+      - name: Check out reviewed Moby-Dick source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: wilbertheinen/Moby-Dick
+          ref: ${{ steps.reviewed-revision.outputs.revision }}
+          path: vendor/moby-dick
+          persist-credentials: false
+
+      - name: Check both repositories for secrets and catalog risks
+        id: source-security
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 scripts/check_source_security.py .
+          python3 scripts/check_source_security.py vendor/moby-dick --catalog
+
+      - name: Check GitHub Actions policy
+        id: workflow-security
+        run: |
+          ruby scripts/check_workflow_security.rb .github/workflows
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_security_gate.py
+
+      - name: Check locked Ruby dependencies against current RubySec data
+        id: dependency-security
+        run: |
+          git clone --depth 1 https://github.com/rubysec/ruby-advisory-db.git "$RUNNER_TEMP/rubysec"
+          git -C "$RUNNER_TEMP/rubysec" rev-parse HEAD
+          ruby scripts/check_ruby_advisories.rb Gemfile.lock "$RUNNER_TEMP/rubysec"
+
+      - name: Build the locked Jekyll site
+        id: build
+        env:
+          JEKYLL_ENV: production
+          BUNDLE_FROZEN: "true"
+        run: |
+          bundle install
+          bundle exec jekyll build --destination _site --disable-disk-cache --strict_front_matter
+
+      - name: Generate the component catalog
+        id: catalog
+        env:
+          MOBY_REVISION: ${{ steps.reviewed-revision.outputs.revision }}
+        run: |
+          bundle exec ruby scripts/build-email-component-library.rb \
+            --source vendor/moby-dick \
+            --destination _site \
+            --source-revision "$MOBY_REVISION"
+
+      - name: Check publication artifact
+        id: artifact-security
+        env:
+          MOBY_REVISION: ${{ steps.reviewed-revision.outputs.revision }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 scripts/check_publication_security.py _site vendor/moby-dick "$MOBY_REVISION"
+
+      - name: Upload checked Pages artifact
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy checked artifact to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

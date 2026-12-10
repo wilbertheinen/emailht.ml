@@ -81,7 +81,7 @@ emailht.ml is een statische Nederlandstalige site over e-mailontwikkeling, gebou
 
 ## Afhankelijkheden en lokale controle
 
-- `Gemfile` gebruikt Bundler, Jekyll, `jekyll-paginate` en `jekyll-sitemap`. De lockfile legt onder meer Jekyll 4.3.1, Bundler 2.3.23, Liquid 4.0.3, Kramdown 2.4.0, Rouge 4.0.0, `jekyll-sass-converter` 2.2.0, SassC 2.4.0 en WEBrick 1.7.0 vast. De lockfile vermeldt `x86_64-darwin-22` en bevat een WEBrick-declaratie die in `Gemfile` ontbreekt. De lokale build is geverifieerd met Ruby 3.1.2. Controleer platform en lockfile-diff bij dependencywerk.
+- `Gemfile` gebruikt Bundler, Jekyll, `jekyll-paginate`, `jekyll-sitemap` en WEBrick. De lockfile legt de exacte versies en de macOS- en Linux-platformen vast. De lokale build is geverifieerd met Ruby 3.1.2. Controleer platform en lockfile-diff bij dependencywerk.
 - De lokale JS-bundel bevat Lightense Images 1.0.10, Reframe.js 3.0.2, Simple Jekyll Search 1.9.2 en Vanilla Lazyload 17.3. Inter komt van Google Fonts en de Font Awesome 6.7.2-webfonts van cdnjs. De sectie Handige links haalt voorbeeldafbeeldingen bij externe sites op.
 
 Voer vanuit de repositoryroot de volgende opdrachten uit. Gebruik na toestemming `bundle install` als `bundle check` ontbrekende gems meldt. Gebruik `bundle exec jekyll serve` voor een handmatige lokale preview.
@@ -101,3 +101,35 @@ Controleer de relevante HTML en assets in de bouwmap. Loop bij gedeelde wijzigin
 - De openbare GitHub Actions-historie toont een geslaagde, door GitHub beheerde `pages-build-deployment` vanaf `main` naar het aangepaste domein. In de checkout ontbreekt een eigen workflow, een `docs/`-publicatiemap en een `.nojekyll`. Dit wijst op publicatie vanaf de root van `main`. Controleer vóór deploymentwerk de actuele bronmap, instellingen voor HTTPS en laatste run in GitHub onder Settings → Pages en Actions. [Openbare Pages-run](https://github.com/wilbertheinen/emailht.ml/actions/runs/40889269537)
 - Die geslaagde Pages-run meldt een incompatibiliteitswaarschuwing tussen de `github-pages`-gem en de `Gemfile`. Een geslaagde lokale Jekyll 4-build bewijst daarom geen buildgelijkheid met Pages. Controleer bij wijzigingen aan gems, plugins, Liquid, Sass of de submodule de Pages-run en de gegenereerde site. [GitHub-handleiding voor publicatiebronnen](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - Jekyll kan documentatie uit de root meenemen als statisch bestand. Houd `AGENTS.md` en `.agents/` uitgesloten via `exclude` in `_config.yml` en controleer bij wijzigingen aan de bouwconfiguratie of de agentinstructies buiten het deploy-artifact blijven. Houd de instructies vrij van geheimen en privégegevens.
+
+## Security-by-design
+
+- Gebruik release 1.1 — Security & Accessibility (sitecommit `2d700e87809613ff506f035e679c790b08f089ec`, Moby-Dick `8f09d9658710224942d184cbed40e1dec2b14414`) als minimale beveiligingsbaseline. Bepaal bij het ontwerp welke data een vertrouwensgrens overgaan, welke code ze verwerkt en wat een onbevoegde invoer kan beïnvloeden. Kies standaard voor de kleinste uitvoerbare scope en de minste rechten. Gebruik de [security-engineer-skill](.agents/skills/security-engineer/SKILL.md) bij werk aan deze grenzen.
+- Behandel componentbron, gebruikersinvoer, gegenereerde HTML en externe metadata als onbetrouwbaar. Gebruik voor tekst `textContent`, voor markup DOM-opbouw uit toegestane elementen, en voor gerenderde voorbeelden de geïsoleerde preview. Houd bronweergave beperkt tot tekst en toegestane syntax-spans. Valideer URL-schema, bestemming en pad voor dynamische links en requests. Controleer XSS en HTML-injectie bij elke gewijzigde verwerking of uitvoercontext.
+- Behoud de lege `sandbox=""` en `referrerpolicy="no-referrer"` op de catalogusframes en de frames van zelfstandige previews. Behoud de CSP in de `head` van de wrapper en van `srcdoc`, vóór resources. Blokkeer scripts, formulieren, topnavigatie, nieuwe vensters en same-origin-toegang. Houd de lijst van toegestane HTTPS-resources per context klein en controleer netwerkverzoeken, redirects, referrer en ongewenste tracking in de browser. Beoordeel uitbreidingen van de lijst expliciet en leg ze vast.
+- Lever originele e-mailbron bytegetrouw via `.txt`. Laat historische `.html`-downloadroutes uitsluitend verwijzen naar het tekstbestand. Ook rechtstreeks geopende previewroutes blijven geïsoleerd. Controleer CSS-interactie, fragmentlinks en statische fallbacks nadat je een preview wijzigt.
+- Gebruik fictieve gegevens in voorbeelden. Houd persoonlijke gegevens, credentials, API-sleutels en platformgeheimen buiten bron, templates, logging, URL's en publicatie-artifacts. Meld scannerbevindingen met pad en type. Laat bij een gelekt geheim de eigenaar het geheim intrekken of roteren en beoordeel welke bronversies, CI-logs en artifacts het bevatten.
+- Houd Bundler-versies, submodulecommits, externe Actions en catalogusbronrevisies vastgelegd. De volledige Moby-Dick-SHA staat in de workflow. Wijzig die via een afzonderlijk beoordeelde diff en controleer herkomst, manifest, verwacht bestandenbereik en de downloadbytes. Een handmatig opgegeven revisie moet exact overeenkomen met de beoordeelde pin. Gebruik actuele RubySec-data voor de lockfilecontrole, leg de database-SHA vast in de buildlog en voer alleen de lokale controlescripts uit. Beoordeel ook vendored JavaScript en CDN-versies bij wijzigingen en releases.
+- Gebruik in GitHub Actions expliciete leesrechten voor build en controle, checkouts zonder opgeslagen credentials en volledige commit-SHA's voor externe Actions. Reserveer Pages- en OIDC-schrijfrechten voor de geïsoleerde deployjob. Gebruik workflowinvoer als gevalideerde data via omgevingsvariabelen. Houd interne bouwscripts, agentinstructies, caches, Git-bestanden en ongewenste bestanden buiten het publicatie-artifact.
+- Controleer het volledige uiteindelijke artifact na Jekyll én catalogusgeneratie. De scan controleert publicatiepaden en bestandstypen, herkenbare geheimen, HTML- en CSS-resourceverwijzingen en alle catalogusvarianten. De controles zijn aanvullend op diffreview, browsernetwerkcontrole en controle van de GitHub-instellingen. De lokale secretscan is patroongebonden en scant de actuele bronboom. Controleer bij vermoeden van een lek ook Git-historie en publicatiegeschiedenis.
+
+### Lokale en CI-controles
+
+```sh
+python3 scripts/check_source_security.py .
+python3 scripts/check_source_security.py ../Moby-Dick --catalog
+ruby scripts/check_workflow_security.rb .github/workflows
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/test_security_gate.py
+ruby scripts/check_ruby_advisories.rb Gemfile.lock /pad/naar/ruby-advisory-db
+python3 -B scripts/check_publication_security.py /pad/naar/artifact /pad/naar/moby-checkout VOLLEDIGE_SHA
+```
+
+Bouw voor de laatste controle vanuit de releasecommit met de vastgelegde bronrevisie, `JEKYLL_ENV=production` en een verse uitvoermap. Draai `scripts/build-email-component-library.rb` daarna tegen diezelfde uitvoermap. Gebruik voor de broncheckout een werkboom zonder wijzigingen aan catalogusbronnen. De broncontrole in Moby-Dick staat lokaal gespiegeld. Houd de twee broncheckers en workflowcheckers bij beleidwijzigingen gelijk.
+
+De workflow **Check and publish email component library** draait de controles op pull requests. Alleen een geslaagde handmatige run vanaf `main` kan vervolgens het gecontroleerde artifact uploaden en deployen. Controleer vóór ingebruikname of **Settings → Pages → Source** op **GitHub Actions** staat. Een alternatieve publicatieroute zoals **Deploy from a branch** valt buiten deze gate. Laat de eigenaar vereiste PR-checks en eventuele bescherming van de `github-pages`-omgeving instellen via GitHub.
+
+## Definition of Done
+
+- Functionele acceptatie, relevante toegankelijkheidscontroles en beveiligingsacceptatie zijn verplicht voor elke release. Leg sitecommit, bronrevisies, auditresultaten en bevindingen vast.
+- Voer bij wijzigingen rond previews, downloads, HTML-verwerking, assets of deployment ook beveiligingsregressietests uit. Controleer catalogusframes en directe previewroutes, beide kleurmodi, toegestane CSS-interactie, geblokkeerde ongewenste navigatie en requests, correcte downloadroutes en bytegelijke bronbestanden.
+- Vereis een volledig en succesvol gecontroleerd productie-artifact en beoordeel eventuele bevindingen vóór publicatie. Beveiligingsfouten of ontbrekend bewijs voor een kritieke controle blokkeren de release. Vraag expliciete toestemming voordat je pusht, merget of publiceert.
