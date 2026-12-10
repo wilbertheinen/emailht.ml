@@ -2,14 +2,14 @@
 layout: post
 title: "Het uitfaseren van Classic Outlook: Wat betekent dit voor HTML- en CSS-ontwikkeling van e-mails?"
 date: 2026-07-25
-description: Van Handmatig Coderen naar Slimmer Produceren
+description: "Wat de overstap van Classic Outlook naar New Outlook betekent voor HTML, CSS en VML in e-mailtemplates."
 image: '/images/outlook-email-development.png'
-tags: [outlook, html, css, emaildevelopment, microsoft]
+tags: [Outlook, html, CSS, emaildevelopment, microsoft]
 ---
 
-# Oktober 2026: Het uitfaseren van Classic Outlook en de impact op HTML- en CSS-ontwikkeling van e-mails
+<span id="oktober-2026-het-uitfaseren-van-classic-outlook-en-de-impact-op-html--en-css-ontwikkeling-van-e-mails"></span>
 
-**Oktober 2026 markeert een belangrijke mijlpaal voor e-mail developers.** Microsoft zet vanaf deze periode een volgende grote stap in de uitfasering van Classic Outlook. Daarmee komt langzaam een einde aan een tijdperk waarin de Microsoft Word-rendering engine jarenlang de grootste uitdaging vormde voor HTML-e-mailontwikkeling.
+**Microsoft adviseert beheerders vanaf maart 2027 de overstap naar New Outlook te starten.** Zij bepalen zelf wanneer hun organisatie overstapt. Microsoft zet gebruikers in deze fase niet automatisch over. Daarmee komt langzaam een einde aan een tijdperk waarin de Microsoft Word-rendering engine jarenlang de grootste uitdaging vormde voor HTML-e-mailontwikkeling.
 
 Voor veel organisaties zal Classic Outlook nog enige tijd beschikbaar blijven, maar de koers is duidelijk: **New Outlook wordt de standaard**. Dat heeft grote gevolgen voor de manier waarop e-mailtemplates worden ontworpen, ontwikkeld en onderhouden.
 
@@ -28,9 +28,10 @@ Daardoor waren e-mail developers jarenlang afhankelijk van technieken zoals:
 
 Een relatief eenvoudige hero-banner kon hierdoor tientallen extra regels code bevatten die uitsluitend bedoeld waren voor Outlook.
 
-## Oktober 2026: een belangrijk omslagpunt
+## Maart 2027: de aanbevolen start van de opt-outfase
+{: #oktober-2026-een-belangrijk-omslagpunt}
 
-Vanaf **oktober 2026** stimuleert Microsoft organisaties nadrukkelijk om over te stappen op New Outlook. Hoewel Classic Outlook niet direct overal zal verdwijnen, wordt het steeds duidelijker dat nieuwe investeringen zich moeten richten op de moderne Outlook-client.
+Gebruikers kunnen tijdens de opt-outfase terugschakelen naar Classic Outlook. Dat verandert pas bij de cutover. Microsoft blijft bestaande installaties van Classic Outlook tot minstens 2029 ondersteunen. [Microsoft Learn over de migratiefasen](https://learn.microsoft.com/en-us/microsoft-365-apps/outlook/get-started/guide-product-availability)
 
 Voor e-mailteams betekent dit dat het moment is aangebroken om kritisch naar bestaande templates te kijken.
 
@@ -43,7 +44,7 @@ Vragen die steeds relevanter worden zijn:
 
 ## De overstap naar New Outlook
 
-New Outlook maakt geen gebruik meer van de Word-rendering engine. In plaats daarvan gebruikt Microsoft dezelfde renderingtechnologie als Outlook op het web (Outlook Web App).
+New Outlook maakt geen gebruik meer van de Word-rendering engine. New Outlook voor Windows gebruikt WebView2 en bouwt voort op Outlook op het web. CSS-ondersteuning kan tussen deze clients verschillen. [Microsoft over New Outlook](https://learn.microsoft.com/en-us/deployoffice/outlook/overview-new-outlook) · [Clienttests van MailSlurp](https://www.mailslurp.com/guides/email-client-support-report/)
 
 Dat betekent dat New Outlook zich veel meer gedraagt als moderne clients zoals:
 
@@ -62,7 +63,7 @@ De grootste winst zit in het verdwijnen van Outlook-hacks.
 
 Denk bijvoorbeeld aan:
 
-- Geen VML-knoppen meer nodig
+- Minder VML-knoppen zodra de geteste fallback volstaat voor de clients die je nog ondersteunt
 - Minder conditional comments
 - Minder dubbele code
 - Minder Outlook-only tabellen
@@ -124,7 +125,7 @@ Outlook was echter jarenlang verantwoordelijk voor een groot deel van de complex
 
 Veel organisaties beschikken inmiddels over honderden templates waarin Outlook-specifieke oplossingen diep zijn verweven.
 
-Oktober 2026 is daarom een uitstekend moment om een moderniseringsslag te starten.
+Welke Outlook-specifieke code je kunt afbouwen, hangt af van de clients die je ontvangers gebruiken.
 
 Een mogelijke aanpak:
 
@@ -150,7 +151,7 @@ Een eenvoudigere codebase maakt AI daarmee nog waardevoller binnen het ontwikkel
 
 ## Conclusie
 
-De veranderingen die Microsoft in **oktober 2026** doorvoert rondom Classic Outlook vormen een belangrijk kantelpunt voor de e-mailindustrie.
+Met de overstap naar New Outlook kunnen e-mailteams geleidelijk minder afhankelijk worden van Classic Outlook, zolang hun templates blijven werken in de clients die ze ondersteunen.
 
 Hoewel de overgang nog meerdere jaren zal duren, is de richting duidelijk. Minder afhankelijkheid van de Word-rendering engine betekent minder hacks, minder VML en eenvoudiger onderhoudbare templates.
 

@@ -2,7 +2,7 @@
 layout: post
 title: "Gmail fixt Dark Mode. Maar is het wel een echte fix?"
 date: 2026-10-29
-description: "Gmail laat e-maildevelopers geforceerde Dark Mode uitschakelen met een meta-tag. Maar echte ondersteuning voor prefers-color-scheme ontbreekt nog."
+description: "De Gmail-apps voor Android en iOS kunnen kleurinversie uitschakelen voor Google-accounts. Ondersteuning voor prefers-color-scheme ontbreekt nog."
 image: '/images/Gmail versus Apple Mail in donkere modus.png'
 tags: [Gmail, Darkmode, CSS, Apple Mail, Outlook]
 
@@ -22,7 +22,7 @@ Google heeft voor de mobiele Gmail-apps een manier geïntroduceerd om aan te gev
 <meta name="color-scheme" content="light only">
 ```
 
-Deze meta-tag plaats je in de `<head>` van de e-mail. Ondersteunende Gmail-apps kunnen daardoor afzien van hun automatische Dark Mode-kleurinversie, ook als de ontvanger Dark Mode gebruikt.
+Deze meta-tag plaats je in de `<head>` van de e-mail. De Gmail-apps voor Android en iOS kunnen daardoor bij Google-accounts afzien van automatische Dark Mode-kleurinversie, ook als de ontvanger Dark Mode gebruikt. Op Gmail-web blijft de mail zelf standaard licht. [Google over Dark Mode in Gmail](https://developers.google.com/workspace/gmail/design/css#dark_theme)
 
 Dat is winst: een ontwerp kan dichter bij de bedoelde kleuren blijven. Maar het is iets anders dan ondersteuning voor een eigen Dark Mode-variant. Gmail geeft ons hiermee vooral een **opt-out** voor geforceerde Dark Mode.
 
@@ -42,7 +42,7 @@ Bij echte ondersteuning voor `prefers-color-scheme` zouden we een aparte Dark Mo
 }
 ```
 
-Daarmee kun je bewust andere achtergronden, tekstkleuren, CTA's en logo's tonen. Dat werkt al jaren in Apple Mail. De mobiele Gmail-apps ondersteunen deze media query nog steeds niet op dezelfde manier.
+Daarmee kun je bewust andere achtergronden, tekstkleuren, CTA's en logo's tonen. Dat werkt al jaren in Apple Mail. Gmail verwijdert deze media query uit de e-mail-CSS.
 
 Zoals [Litmus](https://www.litmus.com/blog/the-ultimate-guide-to-dark-mode-for-email-marketers) en [Email on Acid](https://www.emailonacid.com/blog/article/email-development/dark-mode-for-email/) beschrijven, verschillen e-mailclients sterk in hun aanpak: sommige laten kleuren ongemoeid, andere passen gedeeltelijke of volledige kleurinversie toe. Dat is iets anders dan een door de developer ontworpen Dark Mode.
 
@@ -70,11 +70,11 @@ Het wordt technisch interessant als je Gmail's automatische inversie wilt voorko
 </style>
 ```
 
-De meta-tag vertelt Gmail dat het ontwerp alleen Light Mode aanbiedt. De CSS-declaratie op `:root` laat Apple Mail weten dat de e-mail ook een Dark Mode-variant ondersteunt. Daardoor kunnen de eigen Dark Mode-regels daar actief blijven.
+De meta-tag vertelt Gmail dat het ontwerp alleen Light Mode aanbiedt. Voor Apple Mail op macOS beschrijft het [Email Markup Consortium](https://emailmarkup.org/en/blog/2026/gmail-app-dark-mode-update/) de CSS-declaratie op `:root` om aan te geven dat de e-mail ook een Dark Mode-variant ondersteunt. Daardoor kunnen de eigen Dark Mode-regels daar actief blijven.
 
 Een slimme oplossing, maar ook typerend voor e-maildevelopment: **binnen hetzelfde document geven we verschillende signalen af omdat clients die anders interpreteren.**
 
-Dit is geen universele garantie. Het gedrag kan verschillen per appversie en accounttype. Er zijn meldingen dat de meta-tag bij niet-Google-accounts in de Gmail-app wordt verwijderd. Test daarom op echte iOS- en Android-apparaten, met de accounttypen die voor jouw doelgroep relevant zijn. Ook previewsystemen kunnen achterlopen op de daadwerkelijke Gmail-app.
+Dit is geen universele garantie. Het gedrag kan verschillen per appversie en accounttype. Google documenteert de opt-out voor Google-accounts. Controleer het gedrag bij externe accounts en test de combinatie ook in Apple Mail op iOS. Test daarom op echte iOS- en Android-apparaten, met de accounttypen die voor jouw doelgroep relevant zijn. Ook previewsystemen kunnen achterlopen op de daadwerkelijke Gmail-app.
 
 ## Willen we Dark Mode eigenlijk wel uitschakelen?
 

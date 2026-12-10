@@ -1,0 +1,14 @@
+# Betrouwbare bronnen voor e-maildevelopment
+
+Kies de bron op basis van wat je wilt bewijzen. Een standaard definieert het bedoelde gedrag, een leverancier beschrijft het eigen beleid of de uitrol en een test laat gedrag zien binnen een specifieke opstelling.
+
+| Onderwerp | Startpunten |
+| --- | --- |
+| HTML- en CSS-gedrag in clients | Gebruik de documentatie en issue trackers van de betreffende leverancier, zoals [Google Gmail CSS](https://developers.google.com/workspace/gmail/design/css) en [Google Issue Tracker](https://issuetracker.google.com/). Raadpleeg [Can I email](https://www.caniemail.com/features/) voor testresultaten en voetnoten per feature en client. Controleer de testdatum en herhaal beslissende of verouderde tests wanneer mogelijk. |
+| Outlook en andere productwijzigingen | Controleer de officiële release notes, beheerberichten of migratiedocumentatie, bijvoorbeeld [Microsoft Learn over de overstap naar New Outlook](https://learn.microsoft.com/en-us/microsoft-365-apps/outlook/get-started/guide-product-availability). Let op editie, migratiefase en de status van een genoemde datum. |
+| Digitale toegankelijkheid | Gebruik [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) voor criteria en [Email Markup Consortium](https://emailmarkup.org/en/reports/accessibility/) voor e-mailspecifiek onderzoek, data en methodologie. Koppel een criterium aan de concrete ervaring in een e-mailclient en vermeld de grenzen van een automatische check. |
+| Deliverability en authenticatie | Begin bij de verzendrichtlijnen van de ontvangende provider, zoals [Gmail Email sender guidelines](https://support.google.com/mail/answer/81126). Gebruik de [RFC Editor](https://www.rfc-editor.org/) om actuele specificaties en relaties tussen RFC's te vinden. Scheid protocoleisen, providerbeleid, acceptatie door de ontvangende server en inboxplaatsing. |
+| Marketing automation | Gebruik de documentatie, API-referentie en release notes van de betreffende ESP of CDP, bijvoorbeeld [Deployteq over campagnetriggers](https://deployteq.com/how-to-build-real-time-marketing-campaigns/) als vertrekpunt. Onderbouw productdetails met de documentatie. Controleer beschikbaarheid per productversie, plan of regio waar dat uitmaakt. Maak duidelijk wanneer een voorbeeld een algemeen patroon demonstreert. |
+| Evenementen en presentaties | Zoek het officiële programma, de opname, slides of publicatie van de spreker. Gebruik de opnametijd of slide als die de bewering beter herleidbaar maakt. |
+
+Een primair praktijkonderzoek kan sterker bewijs voor rendering geven dan oudere leveranciersdocumentatie. Inspecteer de testopzet, versie, datum en testcode. Leg zo nodig vast of de mail via een ESP verzonden is en welke instellingen of fallback zijn getest. Gebruik communityposts en vakblogs als ingang of als aanvullend bewijs met een zichtbare methode. Verwijs bij tegengestelde uitkomsten naar beide bronnen en begrens de conclusie.

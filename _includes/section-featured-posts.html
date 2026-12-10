@@ -38,7 +38,7 @@
                 </div>
                 <div class="article__content">
                   <div class="article__meta">
-                    <a class="article__author__link" href="{{site.baseurl}}/about/">{{site.data.settings.author.author__name}}</a> –
+                    <a class="article__author__link" href="{{ '/over-mij/' | relative_url }}">{{site.data.settings.author.author__name}}</a> –
                     <time class="article__date" datetime="{{ post.date | date_to_xmlschema }}">{% assign date_format = site.minima.date_format | default: "%-d %b, %Y" %}{{ post.date | date: date_format }}</time>
                   </div>
                   <h2 class="article__title">

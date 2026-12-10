@@ -32,5 +32,9 @@ defaults:
 include:
   - _pages
 
+exclude:
+  - AGENTS.md
+  - .agents
+
 sass:
   style: compressed

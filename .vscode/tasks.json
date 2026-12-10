@@ -1,0 +1,58 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": {
+      "executable": "/bin/zsh",
+      "args": ["-lic"]
+    }
+  },
+  "tasks": [
+    {
+      "label": "Jekyll: Start local preview",
+      "type": "shell",
+      "command": "ruby",
+      "args": [".vscode/jekyll_tasks.rb", "preview"],
+      "isBackground": true,
+      "presentation": { "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Jekyll: Stop local preview",
+      "type": "shell",
+      "command": "ruby",
+      "args": [".vscode/jekyll_tasks.rb", "stop"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Jekyll: Production build",
+      "type": "shell",
+      "command": "ruby",
+      "args": [".vscode/jekyll_tasks.rb", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Jekyll: Clean build",
+      "type": "shell",
+      "command": "ruby",
+      "args": [".vscode/jekyll_tasks.rb", "clean-build"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Jekyll: Check dependencies",
+      "type": "shell",
+      "command": "bundle",
+      "args": ["check"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Git: Check repository status",
+      "type": "shell",
+      "command": "git",
+      "args": ["--no-optional-locks", "status", "--short", "--branch"],
+      "problemMatcher": []
+    }
+  ]
+}

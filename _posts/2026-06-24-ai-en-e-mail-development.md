@@ -7,7 +7,7 @@ image: '/images/ai-email-development.png'
 tags: [ai, emaildevelopment, automation, marketing]
 ---
 
-# AI en E-mail Development: Van Handmatig Coderen naar Slimmer Produceren
+<span id="ai-en-e-mail-development-van-handmatig-coderen-naar-slimmer-produceren"></span>
 
 Kunstmatige intelligentie verandert de manier waarop we software ontwikkelen. Ook binnen e-mail development, een vakgebied dat bekendstaat om zijn complexe HTML, beperkte CSS-ondersteuning en eindeloze client-specifieke uitzonderingen, begint AI een steeds grotere rol te spelen.
 
@@ -63,7 +63,7 @@ Door klantgegevens, gedrag en voorkeuren te analyseren kan AI helpen bij:
 - Optimale verzendtijden
 - Segmentatie van doelgroepen
 
-Dit resulteert vaak in hogere open- en klikpercentages.
+Of dit leidt tot meer klikken, hangt af van de campagne en kun je testen. Openpercentages zijn lastiger te interpreteren als ontvangers [Mail Privacy Protection](https://support.apple.com/en-ie/guide/iphone/iphf084865c7/ios/27) gebruiken.
 
 ## Wat AI niet kan vervangen
 
